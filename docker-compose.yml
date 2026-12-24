@@ -6,7 +6,8 @@ services:
     container_name: donify-app
     restart: unless-stopped
     env_file:
-      - .env
+      - path: .env
+        required: false
     environment:
       DB_CONNECTION: pgsql
       DB_HOST: postgres
@@ -50,7 +51,8 @@ services:
     restart: unless-stopped
     command: ["php", "artisan", "queue:work", "--sleep=3", "--tries=3", "--max-time=3600"]
     env_file:
-      - .env
+      - path: .env
+        required: false
     environment:
       DB_CONNECTION: pgsql
       DB_HOST: postgres
