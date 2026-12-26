@@ -78,3 +78,13 @@ COPY public ./public
 COPY --from=assets /app/public/build ./public/build
 RUN rm -f public/storage && ln -s /var/www/html/storage/app/public public/storage
 COPY docker/nginx/default.conf /etc/nginx/conf.d/default.conf
+
+FROM app AS standalone
+RUN apk add --no-cache nginx supervisor
+COPY docker/nginx/standalone.conf /etc/nginx/http.d/default.conf
+COPY docker/supervisord.conf /etc/supervisord.conf
+COPY docker/standalone-entrypoint.sh /usr/local/bin/standalone-entrypoint.sh
+RUN chmod +x /usr/local/bin/standalone-entrypoint.sh
+EXPOSE 80
+ENTRYPOINT ["/usr/local/bin/standalone-entrypoint.sh"]
+CMD ["/usr/bin/supervisord", "-c", "/etc/supervisord.conf"]
